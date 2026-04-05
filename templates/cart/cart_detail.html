@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Shopping Cart{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 style="font-size:1.6rem;font-weight:700;margin-bottom:24px;">Shopping Cart</h1>
+  {% if items %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      {% for item in items %}
+      <div class="bb-cart-item" id="cart-row-{{ item.id }}">
+        {% if item.product.image %}
+          <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="bb-cart-item-img">
+        {% else %}
+          <div class="bb-cart-item-img">📦</div>
+        {% endif %}
+        <div style="flex:1;">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:2px;">{{ item.product.seller.get_full_name|default:item.product.seller.username }}</div>
+          <a href="{{ item.product.get_absolute_url }}" style="font-weight:600;font-size:15px;text-decoration:none;color:var(--text-primary);">{{ item.product.name }}</a>
+          <div class="d-flex align-items-center gap-3 mt-3">
+            <div class="bb-qty-control">
+              <button class="bb-qty-btn bb-qty-minus" data-item-id="{{ item.id }}">−</button>
+              <span class="bb-qty-val" id="qty-{{ item.id }}">{{ item.quantity }}</span>
+              <button class="bb-qty-btn bb-qty-plus" data-item-id="{{ item.id }}" data-max="{{ item.product.stock }}">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="text-end">
+          <div style="font-size:1.2rem;font-weight:700;" id="item-subtotal-{{ item.id }}">KES {{ item.subtotal|floatformat:0 }}</div>
+          <div style="font-size:12px;color:var(--text-muted);">KES {{ item.product.price|floatformat:0 }} each</div>
+        </div>
+        <button class="bb-remove-btn bb-remove-item" data-item-id="{{ item.id }}"><i class="bi bi-trash"></i></button>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="col-lg-4">
+      <div class="bb-order-summary">
+        <div class="bb-summary-title">Order Summary</div>
+        <div class="bb-summary-row"><span class="bb-summary-label">Subtotal</span><span id="cart-total">KES {{ cart.total|floatformat:0 }}</span></div>
+        <div class="bb-summary-row"><span class="bb-summary-label">Shipping</span><span>KES 10</span></div>
+        <div class="bb-summary-row total"><span>Total</span><span id="cart-grand-total">KES {{ cart.total|floatformat:0 }}</span></div>
+        <div class="mt-4 d-flex flex-column gap-2">
+          {% if user.is_authenticated %}
+            <a href="{% url 'checkout' %}" class="btn-primary-bb w-100" style="height:46px;font-size:15px;">Proceed to Checkout</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn-primary-bb w-100" style="height:46px;font-size:15px;">Login to Checkout</a>
+          {% endif %}
+          <a href="{% url 'product_list' %}" class="btn-ghost-bb w-100" style="height:46px;font-size:15px;">Continue Shopping</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="bb-empty"><div class="bb-empty-icon">🛒</div><div class="bb-empty-title">Your cart is empty</div><div class="bb-empty-text">Add some products to get started.</div><a href="{% url 'product_list' %}" class="btn-primary-bb">Start Shopping</a></div>
+  {% endif %}
+</div>
+{% endblock %}

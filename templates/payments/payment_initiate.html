@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Choose Payment{% endblock %}
+{% block content %}
+<div class="bb-payment-page">
+  <div class="bb-payment-card">
+    <h2 style="font-family:var(--font-display);font-weight:700;margin-bottom:6px;">Complete Payment</h2>
+    <p style="color:var(--text-secondary);font-size:13px;margin-bottom:24px;">Order #{{ order.order_number }}</p>
+
+    <div class="bb-summary-row" style="padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:24px;">
+      <span style="font-weight:600;">Total Amount</span>
+      <span style="font-family:var(--font-display);font-size:1.3rem;font-weight:800;">KES {{ order.total_amount|floatformat:0 }}</span>
+    </div>
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="bb-checkout-section-title">Select Payment Method</div>
+      <label class="bb-payment-option selected" onclick="selectPayment(this,'mpesa')">
+        <input type="radio" name="payment_method" value="mpesa" class="d-none" checked>
+        <div class="bb-payment-icon mpesa"><i class="bi bi-phone-fill"></i></div>
+        <div><div class="bb-payment-name">M-Pesa</div><div class="bb-payment-desc">Pay with mobile money — instant</div></div>
+      </label>
+      <label class="bb-payment-option" onclick="selectPayment(this,'coinbase')">
+        <input type="radio" name="payment_method" value="coinbase" class="d-none">
+        <div class="bb-payment-icon coinbase"><i class="bi bi-currency-bitcoin"></i></div>
+        <div><div class="bb-payment-name">Coinbase (Crypto)</div><div class="bb-payment-desc">Pay with BTC, ETH, USDC & more</div></div>
+      </label>
+      <button type="submit" class="btn-primary-bb w-100 mt-4" style="height:48px;font-size:15px;">
+        Continue to Payment <i class="bi bi-arrow-right ms-1"></i>
+      </button>
+    </form>
+  </div>
+</div>
+<script>
+function selectPayment(el, method) {
+  document.querySelectorAll('.bb-payment-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('input[type=radio]').checked = true;
+}
+</script>
+{% endblock %}

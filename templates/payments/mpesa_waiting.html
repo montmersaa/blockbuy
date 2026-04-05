@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}M-Pesa Payment{% endblock %}
+{% block content %}
+<div class="bb-payment-page">
+  <div class="bb-payment-card text-center">
+    <div style="width:64px;height:64px;background:#00A550;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2rem;"></div>
+    <h2 style="font-weight:700;margin-bottom:8px;">M-Pesa Payment</h2>
+
+    {% if error %}
+      <div class="bb-alert bb-alert-error mb-3"><span>{{ error }}</span></div>
+    {% else %}
+      <p style="color:var(--text-secondary);font-size:14px;margin-bottom:20px;">
+        An STK push has been sent to <strong>{{ phone }}</strong>.<br>
+        Enter your M-Pesa PIN to complete payment.
+      </p>
+    {% endif %}
+
+    <div class="p-3 rounded-3 mb-4" style="background:var(--bg);border:1px solid var(--border);">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">Amount</div>
+      <div style="font-size:1.5rem;font-weight:800;">KES {{ payment.amount|floatformat:0 }}</div>
+    </div>
+
+    {% if not error %}
+    <div class="d-flex align-items-center justify-content-center gap-2 mb-4" style="color:var(--text-secondary);font-size:13px;">
+      <div class="bb-spinner"></div>
+      <span id="status-text">Waiting for confirmation...</span>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{% url 'mpesa_payment' payment.order.id %}">
+      {% csrf_token %}
+      <div class="bb-form-group text-start">
+        <label class="bb-label">M-Pesa Phone Number</label>
+        <input type="tel" name="phone" class="bb-input" placeholder="+254712345678" value="{{ phone }}">
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Enter the number registered on M-Pesa</div>
+      </div>
+      <button type="submit" class="btn-primary-bb w-100" style="height:44px;">
+        {% if error %}Send STK Push{% else %}Resend STK Push{% endif %}
+      </button>
+    </form>
+  </div>
+</div>
+
+{% if not error %}
+<script>
+let checks = 0;
+function checkStatus() {
+  fetch("{% url 'mpesa_check_status' payment.id %}")
+    .then(r => r.json())
+    .then(data => {
+      if (data.status === 'paid') {
+        window.location.href = "{% url 'payment_success' payment.order.id %}";
+      } else if (data.status === 'failed') {
+        document.getElementById('status-text').textContent = 'Payment failed. Please try again.';
+      } else if (++checks < 24) {
+        setTimeout(checkStatus, 5000);
+      } else {
+        document.getElementById('status-text').textContent = 'Timed out. Click Resend to try again.';
+      }
+    }).catch(() => { if (++checks < 24) setTimeout(checkStatus, 5000); });
+}
+setTimeout(checkStatus, 5000);
+</script>
+{% endif %}
+{% endblock %}

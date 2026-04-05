@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 style="font-size:1.6rem;font-weight:700;margin-bottom:24px;">My Orders</h1>
+  {% if orders %}
+    {% for order in orders %}
+    <div class="bb-order-card">
+      <div class="bb-order-header">
+        <div><div class="bb-order-id-label">Order ID</div><div class="bb-order-id-val">{{ order.order_number }}</div></div>
+        <div class="text-end"><div class="bb-order-id-label">Date</div><div class="bb-order-id-val" style="font-size:.9rem;">{{ order.created_at|date:"Y-m-d" }}</div></div>
+      </div>
+      <div class="bb-order-body">
+        <div class="bb-order-meta">
+          <div>
+            <div class="bb-order-meta-label">Status</div>
+            <span class="bb-badge {% if order.status == 'delivered' %}bb-badge-green{% elif order.status == 'processing' or order.status == 'shipped' %}bb-badge-blue{% elif order.status == 'cancelled' %}bb-badge-red{% else %}bb-badge-yellow{% endif %}">{{ order.get_status_display }}</span>
+          </div>
+          <div>
+            <div class="bb-order-meta-label">Payment</div>
+            <span class="bb-badge {% if order.payment_status == 'paid' %}bb-badge-green{% else %}bb-badge-yellow{% endif %}">{{ order.get_payment_status_display }}</span>
+          </div>
+          <div>
+            <div class="bb-order-meta-label">Payment Method</div>
+            <div class="bb-order-meta-val">{{ order.payment_method|title|default:"—" }}</div>
+          </div>
+          <div>
+            <div class="bb-order-meta-label">Total</div>
+            <div class="bb-order-meta-val" style="font-size:1.1rem;font-weight:700;">KES {{ order.total_amount|floatformat:0 }}</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.3px;font-weight:500;margin-bottom:8px;">Items</div>
+        {% for item in order.items.all %}
+        <div class="bb-order-item {% if not forloop.last %}border-bottom{% endif %}">
+          {% if item.product and item.product.image %}<img src="{{ item.product.image.url }}" alt="" class="bb-order-item-img" style="width:44px;height:44px;object-fit:cover;border-radius:8px;">
+          {% else %}<div class="bb-order-item-img">📦</div>{% endif %}
+          <div><div class="bb-order-item-name">{{ item.product_name }}</div><div class="bb-order-item-qty">Qty: {{ item.quantity }}</div></div>
+          <div class="bb-order-item-price">KES {{ item.subtotal|floatformat:0 }}</div>
+        </div>
+        {% endfor %}
+        <a href="{% url 'order_detail' order.order_number %}" class="bb-view-details-btn"><i class="bi bi-eye-fill"></i> View Details</a>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="bb-empty"><div class="bb-empty-icon">📦</div><div class="bb-empty-title">No orders yet</div><div class="bb-empty-text">Your orders will appear here once you make a purchase.</div><a href="{% url 'product_list' %}" class="btn-primary-bb">Start Shopping</a></div>
+  {% endif %}
+</div>
+{% endblock %}

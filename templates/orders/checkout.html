@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 style="font-size:1.6rem;font-weight:700;margin-bottom:28px;">Checkout</h1>
+  <div class="bb-checkout-steps">
+    <div class="bb-step active" id="step-indicator-1"><div class="bb-step-num">1</div><span class="bb-step-label">Delivery Info</span></div>
+    <div class="bb-step-line" id="step-line"></div>
+    <div class="bb-step inactive" id="step-indicator-2"><div class="bb-step-num">2</div><span class="bb-step-label">Payment</span></div>
+  </div>
+  <form method="POST" id="checkout-form">
+    {% csrf_token %}
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="bb-checkout-card" id="step-delivery">
+          <div class="bb-checkout-section-title">Delivery Information</div>
+          <div class="bb-form-group"><label class="bb-label">Full Name</label><input type="text" name="shipping_name" class="bb-input" placeholder="John Customer" value="{{ user.get_full_name }}"></div>
+          <div class="bb-form-group"><label class="bb-label">Phone Number</label><input type="tel" name="shipping_phone" class="bb-input" placeholder="+254712345678" value="{{ user.phone_number }}"></div>
+          <div class="bb-form-group"><label class="bb-label">Email</label><input type="email" name="shipping_email" class="bb-input" value="{{ user.email }}"></div>
+          <div class="bb-form-group"><label class="bb-label">Address</label><input type="text" name="shipping_address" class="bb-input" placeholder="Street address, apartment, suite, etc."></div>
+          <div class="row g-3">
+            <div class="col-6"><label class="bb-label">City</label><input type="text" name="shipping_city" class="bb-input"></div>
+            <div class="col-6"><label class="bb-label">Country</label>
+              <select name="shipping_country" class="bb-select">
+                <option value="Kenya" selected>Kenya</option>
+                <option value="Uganda">Uganda</option>
+                <option value="Tanzania">Tanzania</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-4"><button type="button" class="btn-primary-bb w-100" style="height:46px;font-size:15px;" onclick="showPaymentStep()">Continue to Payment</button></div>
+        </div>
+        <div class="bb-checkout-card d-none" id="step-payment">
+          <div class="bb-checkout-section-title">Payment Method</div>
+          <label class="bb-payment-option selected" onclick="selectPayment(this)">
+            <input type="radio" name="payment_method" value="mpesa" class="d-none" checked>
+            <div class="bb-payment-icon mpesa"><i class="bi bi-phone-fill"></i></div>
+            <div><div class="bb-payment-name">M-Pesa</div><div class="bb-payment-desc">Pay with mobile money</div></div>
+          </label>
+          <label class="bb-payment-option" onclick="selectPayment(this)">
+            <input type="radio" name="payment_method" value="coinbase" class="d-none">
+            <div class="bb-payment-icon coinbase"><i class="bi bi-credit-card"></i></div>
+            <div><div class="bb-payment-name">Coinbase (Crypto)</div><div class="bb-payment-desc">Pay with cryptocurrency</div></div>
+          </label>
+          <div class="d-flex gap-2 mt-4">
+            <button type="button" class="btn-ghost-bb" style="flex:1;height:46px;" onclick="showDeliveryStep()">Back</button>
+            <button type="submit" class="btn-green-bb" style="flex:2;height:46px;font-size:15px;">Place Order</button>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="bb-order-summary">
+          <div class="bb-summary-title">Order Summary</div>
+          {% for item in items %}
+          <div class="d-flex align-items-center gap-3 py-2 border-bottom" style="border-color:var(--border)!important;">
+            {% if item.product.image %}<img src="{{ item.product.image.url }}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
+            {% else %}<div style="width:48px;height:48px;background:var(--bg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;border:1px solid var(--border);">📦</div>{% endif %}
+            <div style="flex:1;">
+              <div style="font-weight:500;font-size:13px;">{{ item.product.name|truncatechars:28 }}</div>
+              <div style="font-size:12px;color:var(--primary);">Qty: {{ item.quantity }}</div>
+              <div style="font-size:13px;font-weight:600;">KES {{ item.subtotal|floatformat:0 }}</div>
+            </div>
+          </div>
+          {% endfor %}
+          <div class="bb-summary-row mt-2"><span class="bb-summary-label">Subtotal</span><span>KES {{ cart.total|floatformat:0 }}</span></div>
+          <div class="bb-summary-row"><span class="bb-summary-label">Shipping</span><span>KES 10</span></div>
+          <div class="bb-summary-row total"><span>Total</span><span>KES {{ cart.total|floatformat:0 }}</span></div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+<script>
+function showPaymentStep(){document.getElementById('step-delivery').classList.add('d-none');document.getElementById('step-payment').classList.remove('d-none');document.getElementById('step-indicator-1').className='bb-step inactive';document.getElementById('step-indicator-2').className='bb-step active';document.getElementById('step-line').classList.add('done');}
+function showDeliveryStep(){document.getElementById('step-payment').classList.add('d-none');document.getElementById('step-delivery').classList.remove('d-none');document.getElementById('step-indicator-2').className='bb-step inactive';document.getElementById('step-indicator-1').className='bb-step active';document.getElementById('step-line').classList.remove('done');}
+function selectPayment(el){document.querySelectorAll('.bb-payment-option').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');el.querySelector('input[type=radio]').checked=true;}
+</script>
+{% endblock %}

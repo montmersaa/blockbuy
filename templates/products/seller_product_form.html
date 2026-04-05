@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}{% if form.instance.pk %}Edit{% else %}List New{% endif %} Product{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:780px;">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{% url 'seller_dashboard' %}" class="btn-ghost-bb" style="height:36px;width:36px;padding:0;"><i class="bi bi-arrow-left"></i></a>
+    <h1 style="font-size:1.3rem;font-weight:700;margin:0;">{% if form.instance.pk %}Edit Product{% else %}List New Product{% endif %}</h1>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="bb-card">
+        <form method="POST" enctype="multipart/form-data" id="product-form">
+          {% csrf_token %}
+
+          <div class="bb-form-group">
+            <label class="bb-label">Product Name *</label>
+            <input type="text" name="name" class="bb-input" value="{{ form.instance.name|default:'' }}" required placeholder="e.g. Samsung Galaxy S24 Ultra">
+          </div>
+
+          <div class="bb-form-group">
+            <label class="bb-label">Category *</label>
+            <select name="category" class="bb-select" required>
+              <option value="">-- Select a Category --</option>
+              {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if form.instance.category_id == cat.id %}selected{% endif %}>
+                  {{ cat.icon }} {{ cat.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="bb-form-group">
+            <label class="bb-label">Description *</label>
+            <textarea name="description" class="bb-textarea" rows="4" required placeholder="Describe your product — condition, specs, what's included...">{{ form.instance.description|default:'' }}</textarea>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="bb-form-group">
+                <label class="bb-label">Price (KES) *</label>
+                <input type="number" name="price" class="bb-input" id="price-input"
+                       value="{{ form.instance.price|default:'' }}" step="1" min="0" required
+                       placeholder="0" oninput="updateUsdt(this.value)">
+                <div style="font-size:12px;color:#6366F1;font-weight:500;margin-top:4px;" id="usdt-preview">≈ — USDT</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="bb-form-group">
+                <label class="bb-label">Original Price (KES) <span style="color:var(--text-muted);font-weight:400;">optional</span></label>
+                <input type="number" name="original_price" class="bb-input"
+                       value="{{ form.instance.original_price|default:'' }}" step="1" min="0"
+                       placeholder="For showing discount">
+              </div>
+            </div>
+          </div>
+
+          <div class="bb-form-group">
+            <label class="bb-label">Stock Quantity *</label>
+            <input type="number" name="stock" class="bb-input" value="{{ form.instance.stock|default:'' }}" min="0" required placeholder="How many units do you have?">
+          </div>
+
+          <div class="bb-form-group">
+            <label class="bb-label">Product Image</label>
+            {% if form.instance.image %}
+              <div class="mb-2">
+                <img src="{{ form.instance.image.url }}" style="height:80px;border-radius:8px;border:1px solid var(--border);">
+                <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Current image. Upload new to replace.</div>
+              </div>
+            {% endif %}
+            <input type="file" name="image" class="bb-input" style="height:auto;padding:10px;" accept="image/*">
+          </div>
+
+          <div class="bb-form-group">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;">
+              <input type="checkbox" name="is_featured" {% if form.instance.is_featured %}checked{% endif %} style="accent-color:var(--primary);width:16px;height:16px;">
+              <span>Mark as Featured Product <span style="color:var(--text-muted);font-weight:400;">(shows on homepage)</span></span>
+            </label>
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <a href="{% url 'seller_dashboard' %}" class="btn-ghost-bb" style="height:44px;padding:0 20px;">Cancel</a>
+            <button type="submit" class="btn-primary-bb flex-grow-1" style="height:44px;">
+              {% if form.instance.pk %}<i class="bi bi-check2 me-1"></i>Save Changes{% else %}<i class="bi bi-plus-lg me-1"></i>Publish Product{% endif %}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sidebar tips -->
+    <div class="col-lg-4">
+      <div class="bb-card mb-3" style="background:var(--primary-light);border-color:rgba(79,70,229,.15);">
+        <h6 style="font-weight:700;margin-bottom:12px;color:var(--primary);">💡 Listing Tips</h6>
+        <ul style="font-size:13px;color:var(--text-secondary);padding-left:16px;margin:0;line-height:1.8;">
+          <li>Use clear, high-quality photos</li>
+          <li>Write detailed descriptions</li>
+          <li>Set competitive KES prices</li>
+          <li>USDT price is auto-calculated</li>
+          <li>Keep stock count accurate</li>
+        </ul>
+      </div>
+      <div class="bb-card" style="background:#F0FDF4;border-color:#bbf7d0;">
+        <h6 style="font-weight:700;margin-bottom:8px;color:var(--green-dark);">💱 Pricing</h6>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">Enter your price in <strong>KES</strong>. The USDT equivalent is shown automatically to buyers.</p>
+        <div style="background:white;border-radius:8px;padding:10px;border:1px solid #bbf7d0;">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:2px;">Rate used</div>
+          <div style="font-size:13px;font-weight:600;">1 USD ≈ 129 KES</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">1 USDT ≈ 1 USD</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const KES_RATE = 129;
+function updateUsdt(val) {
+  const el = document.getElementById('usdt-preview');
+  if (!val || isNaN(val) || val <= 0) { el.textContent = '≈ — USDT'; return; }
+  const usdt = (parseFloat(val) / KES_RATE).toFixed(2);
+  el.textContent = '≈ ' + usdt + ' USDT';
+}
+// Run on page load if editing existing product
+window.addEventListener('DOMContentLoaded', () => {
+  const inp = document.getElementById('price-input');
+  if (inp && inp.value) updateUsdt(inp.value);
+});
+</script>
+{% endblock %}

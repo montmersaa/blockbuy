@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Create Account{% endblock %}
+{% block content %}
+<div class="bb-auth-page" style="padding-top:40px;">
+  <div style="width:100%;max-width:520px;margin:0 auto;">
+    <h1 class="bb-auth-title">Create Account</h1>
+    <p class="bb-auth-subtitle">Join BlockBuy marketplace today</p>
+    <div class="bb-auth-card" style="max-width:520px;">
+      <form method="POST">
+        {% csrf_token %}
+        <div class="bb-form-group">
+          <label class="bb-label">Full Name</label>
+          <input type="text" name="first_name" class="bb-input" placeholder="John Doe">
+        </div>
+        <div class="bb-form-group">
+          <label class="bb-label">Email Address</label>
+          <input type="email" name="email" class="bb-input" placeholder="you@example.com">
+        </div>
+        <div class="bb-form-group">
+          <label class="bb-label">Username</label>
+          <input type="text" name="username" class="bb-input" placeholder="username">
+        </div>
+        <div class="bb-form-group">
+          <label class="bb-label">Password</label>
+          <input type="password" name="password1" class="bb-input" placeholder="••••••••">
+        </div>
+        <div class="bb-form-group">
+          <label class="bb-label">Confirm Password</label>
+          <input type="password" name="password2" class="bb-input" placeholder="••••••••">
+        </div>
+        <div class="bb-form-group">
+          <label class="bb-label">Account Type</label>
+          <select class="bb-select" name="account_type">
+            <option value="customer">Customer - I want to buy products</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary-bb w-100" style="height:46px;font-size:15px;">Create Account</button>
+      </form>
+    </div>
+    <p class="text-center mt-3" style="font-size:13px;color:var(--text-secondary);">
+      Already have an account? <a href="{% url 'login' %}" style="color:var(--primary);font-weight:600;text-decoration:none;">Login</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

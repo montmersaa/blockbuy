@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Seller Dashboard{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 style="font-size:1.5rem;font-weight:700;margin-bottom:4px;">Welcome back, {{ user.first_name|default:user.username }} </h1>
+      <p style="color:var(--text-secondary);font-size:13px;margin:0;">Here's what's happening in your store today.</p>
+    </div>
+    <a href="{% url 'seller_product_create' %}" class="btn-primary-bb" style="height:40px;"><i class="bi bi-plus-lg me-1"></i>List Product</a>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="bb-dash-stat"><div class="bb-dash-stat-icon blue"><i class="bi bi-bag-check"></i></div><div class="bb-dash-stat-val">{{ total_orders|default:"0" }}</div><div class="bb-dash-stat-label">Total Orders</div></div></div>
+    <div class="col-6 col-md-3"><div class="bb-dash-stat"><div class="bb-dash-stat-icon green"><i class="bi bi-currency-exchange"></i></div><div class="bb-dash-stat-val">KES {{ total_revenue|floatformat:0|default:"0" }}</div><div class="bb-dash-stat-label">Revenue</div></div></div>
+    <div class="col-6 col-md-3"><div class="bb-dash-stat"><div class="bb-dash-stat-icon yellow"><i class="bi bi-box-seam"></i></div><div class="bb-dash-stat-val">{{ total_products|default:"0" }}</div><div class="bb-dash-stat-label">Products</div></div></div>
+    <div class="col-6 col-md-3"><div class="bb-dash-stat"><div class="bb-dash-stat-icon purple"><i class="bi bi-clock-history"></i></div><div class="bb-dash-stat-val">{{ pending_orders|default:"0" }}</div><div class="bb-dash-stat-label">Pending</div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Products table -->
+    <div class="col-lg-8">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 style="font-weight:700;margin:0;">My Products</h5>
+        <a href="{% url 'seller_product_create' %}" style="font-size:13px;color:var(--primary);text-decoration:none;font-weight:600;">+ Add New</a>
+      </div>
+      <div class="bb-table">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price (KES)</th>
+              <th>Price (USDT)</th>
+              <th>Stock</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for product in products %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  {% if product.image %}<img src="{{ product.image.url }}" style="width:36px;height:36px;object-fit:cover;border-radius:6px;">
+                  {% else %}<div style="width:36px;height:36px;background:var(--bg);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1rem;">{% if product.category %}{{ product.category.icon }}{% else %}📦{% endif %}</div>{% endif %}
+                  <div>
+                    <div style="font-weight:600;font-size:13px;">{{ product.name|truncatechars:24 }}</div>
+                    {% if product.is_featured %}<span style="font-size:10px;background:var(--amber-light,#FEF3C7);color:#92400E;padding:1px 6px;border-radius:4px;font-weight:600;">⭐ Featured</span>{% endif %}
+                  </div>
+                </div>
+              </td>
+              <td style="font-size:12px;color:var(--text-secondary);">
+                {% if product.category %}{{ product.category.icon }} {{ product.category.name }}{% else %}<span style="color:var(--text-muted);">—</span>{% endif %}
+              </td>
+              <td style="font-weight:700;">KES {{ product.price|floatformat:0 }}</td>
+              <td style="font-size:12px;color:#6366F1;font-weight:600;">≈ {{ product.price_usdt }} USDT</td>
+              <td>
+                {% if product.stock > 10 %}<span class="bb-in-stock">{{ product.stock }}
+                {% elif product.stock > 0 %}<span class="bb-badge bb-badge-yellow">{{ product.stock }}
+                {% else %}<span class="bb-out-stock">0{% endif %}</span>
+              </td>
+              <td>
+                <div class="d-flex gap-1">
+                  <a href="{% url 'seller_product_edit' product.id %}" class="btn-ghost-bb" style="height:30px;padding:0 10px;font-size:12px;" title="Edit"><i class="bi bi-pencil"></i></a>
+                  <a href="{% url 'seller_product_delete' product.id %}" class="btn-ghost-bb" style="height:30px;padding:0 10px;font-size:12px;color:var(--danger);" title="Delete"><i class="bi bi-trash"></i></a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center py-4" style="color:var(--text-muted);">
+              No products yet. <a href="{% url 'seller_product_create' %}">List your first product →</a>
+            </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent orders + rate info -->
+    <div class="col-lg-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 style="font-weight:700;margin:0;">Recent Orders</h5>
+        <a href="{% url 'seller_orders' %}" style="font-size:13px;color:var(--primary);text-decoration:none;font-weight:600;">View All →</a>
+      </div>
+      {% for item in recent_orders %}
+      <div class="d-flex align-items-center gap-3 p-3 mb-2 rounded-3" style="background:white;border:1px solid var(--border);">
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ item.product_name|truncatechars:22 }}</div>
+          <div style="font-size:12px;color:var(--text-muted);">{{ item.order.shipping_name }} · {{ item.order.created_at|date:"M d" }}</div>
+        </div>
+        <div class="text-end">
+          <div style="font-weight:700;font-size:13px;">KES {{ item.subtotal|floatformat:0 }}</div>
+          <span class="bb-badge {% if item.order.status == 'delivered' %}bb-badge-green{% elif item.order.status == 'processing' %}bb-badge-blue{% else %}bb-badge-yellow{% endif %}" style="font-size:10px;">{{ item.order.get_status_display }}</span>
+        </div>
+      </div>
+      {% empty %}
+      <div class="text-center py-4 rounded-3" style="background:white;border:1px solid var(--border);font-size:13px;color:var(--text-muted);">No orders yet.</div>
+      {% endfor %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

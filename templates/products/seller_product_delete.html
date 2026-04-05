@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Delete Product{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:500px;">
+  <div class="bb-card text-center">
+    <div style="font-size:3rem;margin-bottom:16px;">🗑️</div>
+    <h2 style="font-family:var(--font-display);font-weight:700;margin-bottom:8px;">Delete Product?</h2>
+    <p style="color:var(--text-secondary);font-size:14px;margin-bottom:24px;">
+      Are you sure you want to delete <strong>{{ product.name }}</strong>? This action cannot be undone.
+    </p>
+    <form method="POST" class="d-flex gap-2">
+      {% csrf_token %}
+      <a href="{% url 'seller_dashboard' %}" class="btn-ghost-bb flex-fill" style="height:44px;">Cancel</a>
+      <button type="submit" class="w-100 flex-fill" style="height:44px;background:var(--danger);color:white;border:none;border-radius:6px;font-weight:600;cursor:pointer;">Delete Product</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

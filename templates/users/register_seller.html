@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Become a Seller{% endblock %}
+{% block content %}
+<div class="bb-auth-page" style="padding-top:40px;">
+  <div style="width:100%;max-width:520px;margin:0 auto;">
+    <h1 class="bb-auth-title">Open Your Store</h1>
+    <p class="bb-auth-subtitle">Start selling to thousands of customers on BlockBuy</p>
+    <div class="bb-auth-card" style="max-width:520px;">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="bb-alert bb-alert-{{ message.tags }}"><span>{{ message }}</span></div>
+        {% endfor %}
+      {% endif %}
+      <form method="POST">
+        {% csrf_token %}
+        <div class="row g-2 mb-0">
+          <div class="col-6 bb-form-group"><label class="bb-label">First Name</label><input type="text" name="first_name" class="bb-input" placeholder="John"></div>
+          <div class="col-6 bb-form-group"><label class="bb-label">Last Name</label><input type="text" name="last_name" class="bb-input" placeholder="Doe"></div>
+        </div>
+        <div class="bb-form-group"><label class="bb-label">Username</label><input type="text" name="username" class="bb-input" placeholder="storename"></div>
+        <div class="bb-form-group"><label class="bb-label">Email Address</label><input type="email" name="email" class="bb-input" placeholder="you@example.com"></div>
+        <div class="bb-form-group"><label class="bb-label">Store Name</label><input type="text" name="store_name" class="bb-input" placeholder="My Awesome Store"></div>
+        <div class="bb-form-group"><label class="bb-label">Password</label><input type="password" name="password1" class="bb-input" placeholder=""></div>
+        <div class="bb-form-group"><label class="bb-label">Confirm Password</label><input type="password" name="password2" class="bb-input" placeholder=""></div>
+        <button type="submit" class="btn-primary-bb w-100" style="height:46px;font-size:15px;">Create Seller Account</button>
+      </form>
+    </div>
+    <p class="text-center mt-3" style="font-size:13px;color:var(--text-secondary);">
+      Already have an account? <a href="{% url 'login' %}" style="color:var(--primary);font-weight:600;text-decoration:none;">Login</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

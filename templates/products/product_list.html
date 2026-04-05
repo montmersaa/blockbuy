@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}{% if active_category %}{{ active_category.name }}{% else %}Shop All Products{% endif %}{% endblock %}
+{% block content %}
+
+<div class="bb-breadcrumb">
+  <div class="container">
+    <nav><ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+      {% if active_category %}<li class="breadcrumb-item"><a href="{% url 'product_list' %}">Shop</a></li><li class="breadcrumb-item active">{{ active_category.icon }} {{ active_category.name }}</li>
+      {% else %}<li class="breadcrumb-item active">Shop</li>{% endif %}
+    </ol></nav>
+  </div>
+</div>
+
+<div class="container py-4">
+
+  <!-- Category pill filters -->
+  <div class="d-flex gap-2 flex-wrap mb-4">
+    <a href="{% url 'product_list' %}" class="{% if not active_category %}btn-primary-bb{% else %}btn-ghost-bb{% endif %}" style="height:34px;padding:0 14px;font-size:13px;border-radius:999px;">All</a>
+    {% for cat in categories %}
+    <a href="{% url 'product_list' %}?category={{ cat.slug }}" class="{% if active_category.slug == cat.slug %}btn-primary-bb{% else %}btn-ghost-bb{% endif %}" style="height:34px;padding:0 14px;font-size:13px;border-radius:999px;">
+      {{ cat.icon }} {{ cat.name }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h1 style="font-size:1.3rem;font-weight:700;margin:0;">
+        {% if active_category %}{{ active_category.icon }} {{ active_category.name }}{% elif request.GET.q %}Results for "{{ request.GET.q }}"{% else %}All Products{% endif %}
+      </h1>
+      {% if products %}<p class="text-muted small mb-0">{{ products.paginator.count }} product{{ products.paginator.count|pluralize }}</p>{% endif %}
+    </div>
+    <form method="GET">
+      {% if request.GET.q %}<input type="hidden" name="q" value="{{ request.GET.q }}">{% endif %}
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+      <select name="sort" class="bb-select" style="width:160px;height:36px;font-size:13px;" onchange="this.form.submit()">
+        <option value="newest" {% if request.GET.sort == 'newest' or not request.GET.sort %}selected{% endif %}>Newest</option>
+        <option value="price_low" {% if request.GET.sort == 'price_low' %}selected{% endif %}>Price: Low → High</option>
+        <option value="price_high" {% if request.GET.sort == 'price_high' %}selected{% endif %}>Price: High → Low</option>
+      </select>
+    </form>
+  </div>
+
+  <div class="row g-4">
+    <!-- Sidebar -->
+    <div class="col-lg-3 d-none d-lg-block">
+      <div class="bb-card">
+        <h6 style="font-weight:700;margin-bottom:16px;">Filters</h6>
+        <form method="GET">
+          {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+          <div class="bb-form-group">
+            <label class="bb-label">Search</label>
+            <input type="text" name="q" class="bb-input" placeholder="Search products..." value="{{ request.GET.q }}" style="height:38px;">
+          </div>
+          <div class="bb-form-group">
+            <label class="bb-label">Price Range (KES)</label>
+            <div class="row g-2">
+              <div class="col-6"><input type="number" name="min_price" class="bb-input" placeholder="Min" value="{{ request.GET.min_price }}" style="height:38px;"></div>
+              <div class="col-6"><input type="number" name="max_price" class="bb-input" placeholder="Max" value="{{ request.GET.max_price }}" style="height:38px;"></div>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary-bb w-100" style="height:38px;font-size:13px;">Apply Filters</button>
+          <a href="{% url 'product_list' %}" class="btn-ghost-bb w-100 mt-2" style="height:38px;font-size:13px;">Clear</a>
+        </form>
+
+        <!-- Category list in sidebar -->
+        <hr style="margin:16px 0;border-color:var(--border);">
+        <h6 style="font-weight:700;margin-bottom:12px;">Categories</h6>
+        <a href="{% url 'product_list' %}" style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;text-decoration:none;font-size:13px;color:{% if not active_category %}var(--primary){% else %}var(--text-secondary){% endif %};">
+          <span>All Products</span>
+        </a>
+        {% for cat in categories %}
+        <a href="{% url 'product_list' %}?category={{ cat.slug }}" style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;text-decoration:none;font-size:13px;color:{% if active_category.slug == cat.slug %}var(--primary){% else %}var(--text-secondary){% endif %};">
+          <span>{{ cat.icon }} {{ cat.name }}</span>
+          <span style="font-size:11px;background:var(--bg);border-radius:4px;padding:1px 6px;">{{ cat.products.count }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Grid -->
+    <div class="col-lg-9">
+      {% if products %}
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+          {% for product in products %}
+          <div class="col">{% include 'partials/product_card.html' with product=product %}</div>
+          {% endfor %}
+        </div>
+        {% if products.has_other_pages %}
+        <nav class="mt-4"><ul class="pagination bb-pagination justify-content-center">
+          {% if products.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if active_category %}&category={{ active_category.slug }}{% endif %}"><i class="bi bi-chevron-left"></i></a></li>{% endif %}
+          {% for num in products.paginator.page_range %}<li class="page-item {% if products.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>{% endfor %}
+          {% if products.has_next %}<li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if active_category %}&category={{ active_category.slug }}{% endif %}"><i class="bi bi-chevron-right"></i></a></li>{% endif %}
+        </ul></nav>
+        {% endif %}
+      {% else %}
+      <div class="bb-empty">
+        <div class="bb-empty-icon">🔍</div>
+        <div class="bb-empty-title">No products found</div>
+        <div class="bb-empty-text">Try adjusting your filters or browse a different category.</div>
+        <a href="{% url 'product_list' %}" class="btn-primary-bb">Clear Filters</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

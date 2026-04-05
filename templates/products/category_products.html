@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ category.name }}{% endblock %}
+{% block content %}
+<div class="bb-breadcrumb">
+  <div class="container"><nav><ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+    <li class="breadcrumb-item active">{{ category.name }}</li>
+  </ol></nav></div>
+</div>
+<div class="container py-4">
+  <h1 style="font-family:var(--font-display);font-weight:700;font-size:1.4rem;margin-bottom:4px;">{{ category.name }}</h1>
+  <p style="color:var(--text-secondary);font-size:13px;margin-bottom:24px;">{{ products.paginator.count }} product{{ products.paginator.count|pluralize }}</p>
+  <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+    {% for product in products %}
+      <div class="col">{% include 'partials/product_card.html' with product=product %}</div>
+    {% empty %}
+      <div class="col-12 bb-empty"><div class="bb-empty-icon">🔍</div><div class="bb-empty-title">No products in this category yet.</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

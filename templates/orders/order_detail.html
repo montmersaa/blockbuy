@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 style="font-family:var(--font-display);font-weight:700;font-size:1.4rem;margin-bottom:4px;">Order #{{ order.order_number }}</h1>
+      <p style="color:var(--text-muted);font-size:13px;margin:0;">Placed {{ order.created_at|date:"F d, Y" }}</p>
+    </div>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+      <span class="bb-badge bb-badge-{% if order.status == 'delivered' %}green{% elif order.status == 'processing' %}blue{% elif order.status == 'cancelled' %}red{% else %}yellow{% endif %}">{{ order.get_status_display }}</span>
+      <span class="bb-badge bb-badge-{% if order.payment_status == 'paid' %}green{% else %}yellow{% endif %}">{{ order.get_payment_status_display }}</span>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="bb-checkout-card">
+        <div class="bb-checkout-section-title">Order Items</div>
+        {% for item in order.items.all %}
+        <div class="bb-order-item {% if not forloop.last %}border-bottom{% endif %}" style="padding:12px 0;">
+          {% if item.product and item.product.image %}
+            <img src="{{ item.product.image.url }}" alt="" class="bb-order-item-img" style="width:50px;height:50px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
+          {% else %}
+            <div class="bb-order-item-img">📦</div>
+          {% endif %}
+          <div>
+            <div class="bb-order-item-name">{{ item.product_name }}</div>
+            <div class="bb-order-item-qty">Qty: {{ item.quantity }} × KES {{ item.product_price|floatformat:0 }}</div>
+          </div>
+          <div class="bb-order-item-price">KES {{ item.subtotal|floatformat:0 }}</div>
+        </div>
+        {% endfor %}
+        <div class="d-flex justify-content-between pt-3 mt-2" style="border-top:2px solid var(--border);">
+          <strong>Total</strong>
+          <strong style="font-family:var(--font-display);font-size:1.1rem;">KES {{ order.total_amount|floatformat:0 }}</strong>
+        </div>
+      </div>
+
+      <div class="bb-checkout-card mt-3">
+        <div class="bb-checkout-section-title">Shipping Details</div>
+        <div class="row g-3">
+          <div class="col-6"><div style="font-size:12px;color:var(--text-muted);">Name</div><div style="font-weight:500;">{{ order.shipping_name }}</div></div>
+          <div class="col-6"><div style="font-size:12px;color:var(--text-muted);">Phone</div><div>{{ order.shipping_phone }}</div></div>
+          <div class="col-6"><div style="font-size:12px;color:var(--text-muted);">City</div><div>{{ order.shipping_city }}</div></div>
+          <div class="col-6"><div style="font-size:12px;color:var(--text-muted);">Country</div><div>{{ order.shipping_country }}</div></div>
+          <div class="col-12"><div style="font-size:12px;color:var(--text-muted);">Address</div><div>{{ order.shipping_address }}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="bb-checkout-card">
+        <div class="bb-checkout-section-title"><i class="bi bi-truck me-2"></i>Delivery Tracking</div>
+        {% if tracking %}
+        {% for event in tracking %}
+        <div style="border-left:2px solid var(--primary);padding-left:16px;margin-bottom:16px;position:relative;">
+          <div style="width:10px;height:10px;background:var(--primary);border-radius:50%;position:absolute;left:-6px;top:4px;"></div>
+          <div style="font-weight:600;font-size:13px;">{{ event.status }}</div>
+          <div style="font-size:12px;color:var(--text-secondary);">{{ event.description }}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">{{ event.timestamp|date:"M d, Y g:i A" }}</div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div style="color:var(--text-muted);font-size:13px;">No tracking information yet.</div>
+        {% endif %}
+
+        {% if order.payment_status == 'unpaid' %}
+        <div class="mt-4 p-3 rounded-3" style="background:#FEF3C7;border:1px solid #fcd34d;">
+          <div style="font-weight:600;color:#92400E;margin-bottom:4px;">⚠️ Payment Pending</div>
+          <div style="font-size:12px;color:#92400E;margin-bottom:10px;">Complete payment to process your order.</div>
+          <a href="{% url 'payment_initiate' order.id %}" class="btn-primary-bb" style="height:36px;font-size:13px;">Complete Payment</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
